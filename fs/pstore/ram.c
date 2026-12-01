@@ -274,10 +274,11 @@ static ssize_t ramoops_pstore_read(struct pstore_record *record)
 		}
 	}
 
+	/* update=1: refresh the snapshot, or console-ramoops keeps a stale one */
 	if (!prz_ok(prz))
 		prz = ramoops_get_next_prz(&cxt->cprz, &cxt->console_read_cnt,
 					   1, &record->id, &record->type,
-					   PSTORE_TYPE_CONSOLE, 0);
+					   PSTORE_TYPE_CONSOLE, 1);
 
 	if (!prz_ok(prz))
 		prz = ramoops_get_next_prz(&cxt->mprz, &cxt->pmsg_read_cnt,

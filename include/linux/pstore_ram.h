@@ -61,6 +61,7 @@ struct persistent_ram_zone {
 
 	char *old_log;
 	size_t old_log_size;
+	size_t old_log_alloc_size;
 };
 
 struct persistent_ram_zone *persistent_ram_new(phys_addr_t start, size_t size,

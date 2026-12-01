@@ -308,6 +308,18 @@ void persistent_ram_save_old(struct persistent_ram_zone *prz)
 	if (prz->old_log && prz->old_log_size != size)
 		persistent_ram_free_old(prz);
 
+	/* console zone grows past its first save; old_log must grow too */
+	if (prz->old_log && prz->old_log_alloc_size < size) {
+		char *old_log = krealloc(prz->old_log, size, GFP_KERNEL);
+	
+		if (!old_log) {
+			pr_err("failed to allocate buffer\n");
+			return;
+		}
+		prz->old_log = old_log;
+		prz->old_log_alloc_size = size;
+	}
+
 	if (!prz->old_log) {
 		persistent_ram_ecc_old(prz);
 		prz->old_log = kmalloc(size, GFP_KERNEL);
@@ -399,6 +411,7 @@ void persistent_ram_free_old(struct persistent_ram_zone *prz)
 	kfree(prz->old_log);
 	prz->old_log = NULL;
 	prz->old_log_size = 0;
+	prz->old_log_alloc_size = 0;
 }
 
 void persistent_ram_zap(struct persistent_ram_zone *prz)
