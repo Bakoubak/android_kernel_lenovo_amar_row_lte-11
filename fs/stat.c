@@ -23,6 +23,8 @@
 #ifdef CONFIG_KSU_SUSFS
 #include <linux/susfs_def.h>
 #include "internal.h"
+extern int filename_lookup(int dfd, struct filename *name, unsigned flags,
+			   struct path *path, struct path *root);
 extern struct static_key_true ksu_is_init_rc_hook_enabled;
 extern void ksu_handle_vfs_fstat(int fd, loff_t *kstat_size_ptr);
 extern struct static_key_true ksu_su_compat_enabled;
@@ -239,7 +241,7 @@ retry:
 	}
 
 orig_flow:
-	error = user_path_at(dfd, filename, lookup_flags, &path);
+	error = filename_lookup(dfd, fname, lookup_flags, &path, NULL);
 	/* no putname(fname) here as filename_lookup() consumes fname */
 #else
 	error = user_path_at(dfd, filename, lookup_flags, &path);
