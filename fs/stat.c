@@ -239,7 +239,7 @@ retry:
 	}
 
 orig_flow:
-	error = filename_lookup(dfd, fname, lookup_flags, &path, NULL);
+	error = user_path_at(dfd, filename, lookup_flags, &path);
 	/* no putname(fname) here as filename_lookup() consumes fname */
 #else
 	error = user_path_at(dfd, filename, lookup_flags, &path);

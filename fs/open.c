@@ -427,7 +427,7 @@ retry:
 	}
 
 orig_flow:
-	res = filename_lookup(dfd, fname, lookup_flags, &path, NULL);
+	res = user_path_at(dfd, filename, lookup_flags, &path);
 	/* no putname(fname) here as filename_lookup() consumes fname */
 #else
 	res = user_path_at(dfd, filename, lookup_flags, &path);
@@ -1098,7 +1098,7 @@ struct file *filp_open(const char *filename, int flags, umode_t mode)
 {
 	struct filename *name = getname_kernel(filename);
 	struct file *file = ERR_CAST(name);
-	
+
 	if (!IS_ERR(name)) {
 		file = file_open_name(name, flags, mode);
 		putname(name);
