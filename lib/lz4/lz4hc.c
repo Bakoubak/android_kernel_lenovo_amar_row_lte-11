@@ -1774,6 +1774,7 @@ _dest_overflow:
 	return 0;
 }
 
+#if !defined(__KERNEL__)
 static int LZ4HC_compress_optimal(LZ4HC_CCtx_internal *ctx,
 				  const char *const source, char *dst,
 				  int *srcSizePtr, int dstCapacity,
@@ -1782,6 +1783,7 @@ static int LZ4HC_compress_optimal(LZ4HC_CCtx_internal *ctx,
 				  int const fullUpdate,
 				  const dictCtx_directive dict,
 				  const HCfavor_e favorDecSpeed);
+#endif
 
 LZ4_FORCE_INLINE int LZ4HC_compress_generic_internal(
 	LZ4HC_CCtx_internal *const ctx, const char *const src, char *const dst,
@@ -1799,26 +1801,36 @@ LZ4_FORCE_INLINE int LZ4HC_compress_generic_internal(
 	ctx->end += *srcSizePtr;
 	{
 		cParams_t const cParam = LZ4HC_getCLevelParams(cLevel);
+#if !defined(__KERNEL__)
 		HCfavor_e const favor = ctx->favorDecSpeed ?
 						favorDecompressionSpeed :
 						favorCompressionRatio;
+#endif
 		int result;
 
 		if (cParam.strat == lz4mid) {
 			result = LZ4MID_compress(ctx, src, dst, srcSizePtr,
 						 dstCapacity, limit, dict);
-		} else if (cParam.strat == lz4hc) {
-			result = LZ4HC_compress_hashChain(
-				ctx, src, dst, srcSizePtr, dstCapacity,
-				cParam.nbSearches, limit, dict);
-		} else {
-			assert(cParam.strat == lz4opt);
-			result = LZ4HC_compress_optimal(
-				ctx, src, dst, srcSizePtr, dstCapacity,
-				cParam.nbSearches, cParam.targetLength, limit,
-				cLevel >= LZ4HC_CLEVEL_MAX, /* ultra mode */
-				dict, favor);
-		}
+#if !defined(__KERNEL__)
+                } else if (cParam.strat == lz4hc) {
+                        result = LZ4HC_compress_hashChain(
+                                ctx, src, dst, srcSizePtr, dstCapacity,
+                                cParam.nbSearches, limit, dict);
+                } else {
+                        assert(cParam.strat == lz4opt);
+                        result = LZ4HC_compress_optimal(
+                                ctx, src, dst, srcSizePtr, dstCapacity,
+                                cParam.nbSearches, cParam.targetLength, limit,
+                                cLevel >= LZ4HC_CLEVEL_MAX, /* ultra mode */
+                                dict, favor);
+                }
+#else
+                } else {
+                        result = LZ4HC_compress_hashChain(
+                                ctx, src, dst, srcSizePtr, dstCapacity,
+                                cParam.nbSearches, limit, dict);
+                }
+#endif
 		if (result <= 0)
 			ctx->dirty = 1;
 		return result;
@@ -2307,6 +2319,7 @@ LZ4_FORCE_INLINE LZ4HC_match_t LZ4HC_FindLongerMatch(
 	return md;
 }
 
+#if !defined(__KERNEL__)
 static int LZ4HC_compress_optimal(LZ4HC_CCtx_internal *ctx,
 				  const char *const source, char *dst,
 				  int *srcSizePtr, int dstCapacity,
@@ -2737,6 +2750,7 @@ _return_label:
 #endif
 	return retval;
 }
+#endif
 
 /* state is presumed correctly sized, aka >= sizeof(LZ4_streamHC_t)
  * @return : 0 on success, !=0 if error */
